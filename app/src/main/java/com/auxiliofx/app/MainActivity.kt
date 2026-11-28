@@ -21,7 +21,7 @@ import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var web: WebView
+    
 
     private val projectionRequest =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -37,27 +37,13 @@ class MainActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        web = WebView(this)
-        setContentView(web)
+    super.onCreate(savedInstanceState)
+    setContentView(R.layout.activity_main)
 
-        web.settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            databaseEnabled = true
-            mediaPlaybackRequiresUserGesture = false
-            mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-            userAgentString = userAgentString + " AuxilioFXApp/2.0"
-        }
+    ShizukuBridge.init(this)
+    askPermissions()
+}
 
-        web.webChromeClient = WebChromeClient()
-        web.webViewClient = WebViewClient()
-        web.addJavascriptInterface(Bridge(), "AndroidFx")
-        web.loadUrl("https://auxilio-fx-pro.base44.app")
-
-        ShizukuBridge.init(this)
-        askPermissions()
-    }
 
     // Pede de uma vez as permissões que o app usa (notificação, microfone e sobreposição).
     private fun askPermissions() {
