@@ -1,0 +1,60 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Compilar APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Renomear APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk auxilio-fx.apk
+
+      - name: Guardar APK na aba Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: auxilio-fx-apk
+          path: auxilio-fx.apk
+
+      # Toda atualização de código cai nesta release "latest".
+      # É dela que o site lê o APK do botão "Baixar app".
+      - name: Publicar APK na release latest
+        uses: ncipollo/release-action@v1
+        with:
+          tag: latest
+          name: Auxílio FX — APK mais recente
+          body: APK compilado automaticamente pelo GitHub Actions a cada atualização do código.
+          artifacts: auxilio-fx.apk
+          allowUpdates: true
+          replacesArtifacts: true
+          makeLatest: true
+
+      - name: Publicar APK como Release (tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: auxilio-fx.apk
+          generate_release_notes: true
