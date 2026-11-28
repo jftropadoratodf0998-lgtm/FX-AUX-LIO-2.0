@@ -9,14 +9,14 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.WindowManager
+import android.webkit.JavascriptInterface
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity() {
-
-    
 
     private val projectionRequest =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -32,15 +32,13 @@ class MainActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
-    setContentView(R.layout.activity_main)
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
 
-    ShizukuBridge.init(this)
-    askPermissions()
-}
+        ShizukuBridge.init(this)
+        askPermissions()
+    }
 
-
-    // Pede de uma vez as permissões que o app usa (notificação, microfone e sobreposição).
     private fun askPermissions() {
         val wanted = mutableListOf<String>()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -59,7 +57,7 @@ class MainActivity : AppCompatActivity() {
                 startActivity(
                     Intent(
                         Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                        Uri.parse("package:" + packageName)
+                        Uri.parse("package:$packageName")
                     )
                 )
             }
@@ -77,11 +75,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    @Deprecated("Compatibilidade com versões antigas do Android")
-    override fun onBackPressed() {
-        if (this::web.isInitialized && web.canGoBack()) web.goBack() else super.onBackPressed()
-    }
-
     inner class Bridge {
 
         @JavascriptInterface
@@ -94,7 +87,7 @@ class MainActivity : AppCompatActivity() {
                     startActivity(
                         Intent(
                             Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            Uri.parse("package:" + packageName)
+                            Uri.parse("package:$packageName")
                         )
                     )
                 }
@@ -122,45 +115,4 @@ class MainActivity : AppCompatActivity() {
         fun boostSensi(): String = ShizukuBridge.run(FxCommands.boostSensi())
 
         @JavascriptInterface
-        fun optimize(): String = ShizukuBridge.run(FxCommands.performance())
-
-        // Gravação de tela: o Android exige autorização do usuário a cada partida.
-        @JavascriptInterface
-        fun recordStart(): String {
-            if (ScreenRecorder.isRecording()) return "recording"
-            startOverlay()
-            runOnUiThread {
-                val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-                runCatching { projectionRequest.launch(manager.createScreenCaptureIntent()) }
-            }
-            return "requesting"
-        }
-
-        @JavascriptInterface
-        fun recordStop(): String = ScreenRecorder.stop()
-
-        @JavascriptInterface
-        fun recordStatus(): String = if (ScreenRecorder.isRecording()) "recording" else "idle"
-
-        @JavascriptInterface
-        fun keepAwake(on: Boolean) {
-            runOnUiThread {
-                if (on) {
-                    window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                } else {
-                    window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                }
-            }
-        }
-
-        @JavascriptInterface
-        fun openGame(): Boolean {
-            val launcher = packageManager.getLaunchIntentForPackage(FxCommands.PACKAGE_FF)
-                ?: packageManager.getLaunchIntentForPackage(FxCommands.PACKAGE_FF_MAX)
-                ?: return false
-            launcher.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            startActivity(launcher)
-            return true
-        }
-    }
-}
+        fun optimize(): String = ShizukuBridge.
