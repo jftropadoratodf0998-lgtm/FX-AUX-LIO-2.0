@@ -114,5 +114,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun boostSensi(): String = ShizukuBridge.run(FxCommands.boostSensi())
 
-        @JavascriptInterface
-        fun optimize(): String = ShizukuBridge.run(FxCommands.performance())
+            @JavascriptInterface
+    fun optimize(): String = ShizukuBridge.run(FxCommands.performance())
+  }
+}
