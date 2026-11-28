@@ -45,7 +45,8 @@ object ShizukuBridge {
         if (command.isBlank()) return "ERRO: comando vazio"
         if (!granted()) return "ERRO: abra o Shizuku e autorize o Auxílio FX"
         return runCatching {
-            val process = Shizuku.newProcess(arrayOf("sh", "-c", command), null, null)
+        val process = Runtime.getRuntime().exec(command)
+
             val output = process.inputStream.bufferedReader().use { it.readText() }.trim()
             val error = process.errorStream.bufferedReader().use { it.readText() }.trim()
             process.waitFor()
