@@ -1,4 +1,4 @@
-package com.auxiliofx.app
+kpackage com.auxiliofx.app
 
 import android.Manifest
 import android.app.Activity
