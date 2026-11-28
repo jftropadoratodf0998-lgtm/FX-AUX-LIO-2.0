@@ -153,7 +153,7 @@ class OverlayService : Service() {
         content.addView(actionButton("SENSI 100%") { ShizukuBridge.run(FxCommands.boostSensi()) })
         content.addView(actionButton("TIRA LAG") { ShizukuBridge.run(FxCommands.performance()) })
 
-        val record = actionButton("GRAVAR") { toggleRecording(); Unit }
+        content.addView(actionButton("ABRIR FF") { FxCommands.openGame(this) })
 
         recordButton = record
         content.addView(record)
